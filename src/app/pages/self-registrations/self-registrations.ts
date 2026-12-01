@@ -8,10 +8,10 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { Firestore, collectionData, collection } from '@angular/fire/firestore';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { Firestore, collectionData, collection, doc, updateDoc, addDoc, serverTimestamp } from '@angular/fire/firestore';
 import { Observable } from 'rxjs';
 import { RouterLink } from '@angular/router';
-import { doc, updateDoc, addDoc, serverTimestamp } from '@angular/fire/firestore';
 
 export interface SelfRegistration {
   id: string;
@@ -20,7 +20,7 @@ export interface SelfRegistration {
   discipline?: string;
   startDate?: any; 
   location: string;
-  registration?: any; // <-- Changed from 'Open' | 'Closed' | 'Not open yet' to accept any date/timestamp format
+  registration?: any;
   fee?: any;
   website?: string;
   description?: string;
@@ -42,6 +42,7 @@ export interface SelfRegistration {
     MatSelectModule,
     MatFormFieldModule,
     MatTooltipModule,
+    MatSnackBarModule,
     RouterLink
   ],
   templateUrl: './self-registrations.html',
@@ -50,20 +51,21 @@ export interface SelfRegistration {
 export class SelfRegistrations implements OnInit {
 
   displayedColumns = [
-  'name',
-  'sport',
-  'discipline',
-  'startDate',
-  'location',
-  'registration',
-  'fee',
-  'website',
-  'status',
-  'actions'
-];
+    'name',
+    'sport',
+    'discipline',
+    'startDate',
+    'location',
+    'registration',
+    'fee',
+    'website',
+    'status',
+    'actions'
+  ];
   registrations$!: Observable<SelfRegistration[]>;
+  processingIds = new Set<string>();
 
-  constructor(private firestore: Firestore) {}
+  constructor(private firestore: Firestore, private snack: MatSnackBar) {}
 
   ngOnInit(): void {
     const ref = collection(this.firestore, 'selfregistrations');
@@ -71,45 +73,81 @@ export class SelfRegistrations implements OnInit {
   }
 
   toDate(v: any): Date | null {
-  if (!v) return null;
-  if (v instanceof Date) return v;
-  if (typeof v?.toDate === 'function') return v.toDate(); // Firestore Timestamp
-  const d = new Date(v);
-  return isNaN(d.getTime()) ? null : d;
-}
+    if (!v) return null;
+    if (v instanceof Date) return v;
+    if (typeof v?.toDate === 'function') return v.toDate();
+    const d = new Date(v);
+    return isNaN(d.getTime()) ? null : d;
+  }
 
-async approve(el: SelfRegistration) {
-  // 1) add to tournaments
-  const tournamentsRef = collection(this.firestore, 'tournaments');
+  safeWebsiteUrl(url?: string): string | null {
+    const trimmed = url?.trim();
+    if (!trimmed) return null;
+    const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    try {
+      const parsed = new URL(candidate);
+      return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.toString() : null;
+    } catch {
+      return null;
+    }
+  }
 
-  const newTournament = {
-    name: el.name,
-    sport: el.sport,
-    discipline: el.discipline ?? '',
-    startDate: el.startDate ?? null,
-    location: el.location,
-    registration: el.registration,
-    fee: el.fee ?? null,
-    website: el.website ?? '',
-    description: el.description ?? '',
-    showInTopMenu: false,
-    createdAt: serverTimestamp()
-  };
+  isProcessing(id: string): boolean {
+    return this.processingIds.has(id);
+  }
 
-  await addDoc(tournamentsRef, newTournament);
+  async approve(el: SelfRegistration) {
+    if (this.processingIds.has(el.id) || el.status !== 'pending') return;
+    this.processingIds.add(el.id);
 
-  // 2) update request status
-  const reqRef = doc(this.firestore, 'selfregistrations', el.id);
-  await updateDoc(reqRef, { status: 'approved', approvedAt: serverTimestamp() });
-}
+    try {
+      const tournamentsRef = collection(this.firestore, 'tournaments');
 
-async reject(el: SelfRegistration) {
-  const reqRef = doc(this.firestore, 'selfregistrations', el.id);
-  await updateDoc(reqRef, { status: 'rejected', rejectedAt: serverTimestamp() });
-}
+      const newTournament = {
+        name: el.name,
+        sport: el.sport,
+        discipline: el.discipline ?? '',
+        startDate: el.startDate ?? null,
+        location: el.location,
+        registration: el.registration ?? null,
+        fee: el.fee ?? null,
+        website: el.website ?? '',
+        description: el.description ?? '',
+        showInTopMenu: false,
+        status: 'upcoming' as const,
+        createdAt: new Date().toISOString()
+      };
 
-view(el: SelfRegistration) {
-  alert(el.description || 'No description');
-}
+      await addDoc(tournamentsRef, newTournament);
 
+      const reqRef = doc(this.firestore, 'selfregistrations', el.id);
+      await updateDoc(reqRef, { status: 'approved', approvedAt: serverTimestamp() });
+      this.snack.open('Tournament approved and published', 'OK', { duration: 2500 });
+    } catch (err) {
+      console.error(err);
+      this.snack.open('Approval failed', 'OK', { duration: 3000 });
+    } finally {
+      this.processingIds.delete(el.id);
+    }
+  }
+
+  async reject(el: SelfRegistration) {
+    if (this.processingIds.has(el.id) || el.status !== 'pending') return;
+    this.processingIds.add(el.id);
+
+    try {
+      const reqRef = doc(this.firestore, 'selfregistrations', el.id);
+      await updateDoc(reqRef, { status: 'rejected', rejectedAt: serverTimestamp() });
+      this.snack.open('Registration rejected', 'OK', { duration: 2500 });
+    } catch (err) {
+      console.error(err);
+      this.snack.open('Reject failed', 'OK', { duration: 3000 });
+    } finally {
+      this.processingIds.delete(el.id);
+    }
+  }
+
+  view(el: SelfRegistration) {
+    this.snack.open(el.description || 'No description', 'Close', { duration: 5000 });
+  }
 }

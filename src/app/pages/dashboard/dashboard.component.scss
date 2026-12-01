@@ -28,6 +28,8 @@ th.mat-header-cell {
 
 .filters {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 1rem;
   margin-bottom: 1rem;
   padding: 0.5rem;
@@ -35,4 +37,42 @@ th.mat-header-cell {
   mat-form-field {
     width: 250px;
   }
+}
+
+.tools .right {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.status-open,
+.status-warning,
+.status-closed,
+.status-not-open {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.status-open {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.status-warning {
+  background: #fff3e0;
+  color: #ef6c00;
+}
+
+.status-closed {
+  background: #ffebee;
+  color: #c62828;
+}
+
+.status-not-open {
+  background: #eceff1;
+  color: #546e7a;
 }

@@ -19,3 +19,16 @@ mat-form-field {
   font-weight: 600;
   margin-bottom: 4px;
 }
+
+.status-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dialog-error {
+  margin-top: 8px;
+  color: #c62828;
+  font-size: 0.875rem;
+  font-weight: 500;
+}

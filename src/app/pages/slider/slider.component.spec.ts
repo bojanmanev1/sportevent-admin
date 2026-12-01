@@ -1,18 +1,25 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { SliderAdminComponent } from './slider.component';
+import { SliderAdminService } from '../../services/slider.service';
+import { TournamentService } from '../../services/tournament.service';
 
-import { SliderComponent } from './slider.component';
-
-describe('SliderComponent', () => {
-  let component: SliderComponent;
-  let fixture: ComponentFixture<SliderComponent>;
+describe('SliderAdminComponent', () => {
+  let component: SliderAdminComponent;
+  let fixture: ComponentFixture<SliderAdminComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SliderComponent]
-    })
-    .compileComponents();
+      imports: [SliderAdminComponent],
+      providers: [
+        provideRouter([]),
+        { provide: SliderAdminService, useValue: { getSlides: () => of([]) } },
+        { provide: TournamentService, useValue: { list: () => of([]) } }
+      ]
+    }).compileComponents();
 
-    fixture = TestBed.createComponent(SliderComponent);
+    fixture = TestBed.createComponent(SliderAdminComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

@@ -65,6 +65,7 @@
         <div class="slide-info">
           <p><strong>Order:</strong> {{ item.order }}</p>
           <p><strong>Status:</strong> {{ item.active ? 'Active' : 'Inactive' }}</p>
+          <p><strong>Tournament:</strong> {{ getTournamentName(item.tournamentId) }}</p>
           <p class="url">{{ item.imageUrl }}</p>
         </div>
 

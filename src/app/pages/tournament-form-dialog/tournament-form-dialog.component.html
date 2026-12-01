@@ -2,13 +2,13 @@
 
 <mat-dialog-content class="form-content">
   <mat-form-field appearance="outline">
-    <mat-label>Event name</mat-label>
-    <input matInput [(ngModel)]="model.name" name="name" />
+    <mat-label>Event name *</mat-label>
+    <input matInput [(ngModel)]="model.name" name="name" required />
   </mat-form-field>
 
   <mat-form-field appearance="outline">
-    <mat-label>Sport</mat-label>
-    <mat-select [(ngModel)]="model.sport">
+    <mat-label>Sport *</mat-label>
+    <mat-select [(ngModel)]="model.sport" name="sport" required>
       @for (s of sports; track s) {
         <mat-option [value]="s">{{ s }}</mat-option>
       }
@@ -35,8 +35,8 @@
   </mat-form-field>
 
   <mat-form-field appearance="outline">
-    <mat-label>Location</mat-label>
-    <input matInput [(ngModel)]="model.location" name="location" />
+    <mat-label>Location *</mat-label>
+    <input matInput [(ngModel)]="model.location" name="location" required />
   </mat-form-field>
 
 <mat-form-field appearance="outline">
@@ -79,7 +79,7 @@
 
   <mat-form-field appearance="outline">
     <mat-label>Website</mat-label>
-    <input matInput [(ngModel)]="model.website" />
+    <input matInput [(ngModel)]="model.website" name="website" />
   </mat-form-field>
 
   <mat-form-field appearance="outline">
@@ -90,37 +90,24 @@
   <div class="status-section">
     <label class="status-label">Tournament status</label>
 
-    <mat-checkbox
-      [ngModel]="model.status === 'upcoming'"
-      (ngModelChange)="setStatus('upcoming')"
-      name="statusUpcoming"
-    >
-      Not started yet
-    </mat-checkbox>
-
-    <mat-checkbox
-      [ngModel]="model.status === 'ongoing'"
-      (ngModelChange)="setStatus('ongoing')"
-      name="statusOngoing"
-    >
-      Ongoing
-    </mat-checkbox>
-
-    <mat-checkbox
-      [ngModel]="model.status === 'closed'"
-      (ngModelChange)="setStatus('closed')"
-      name="statusClosed"
-    >
-      Closed
-    </mat-checkbox>
+    <mat-radio-group [(ngModel)]="model.status" name="status" class="status-radio-group">
+      <mat-radio-button value="upcoming">Not started yet</mat-radio-button>
+      <mat-radio-button value="ongoing">Ongoing</mat-radio-button>
+      <mat-radio-button value="closed">Closed</mat-radio-button>
+    </mat-radio-group>
   </div>
 
   <mat-slide-toggle
     [(ngModel)]="model.showInTopMenu"
+    name="showInTopMenu"
     color="primary"
   >
     Show in top menu
   </mat-slide-toggle>
+
+  @if (errorMessage) {
+    <div class="dialog-error">{{ errorMessage }}</div>
+  }
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">

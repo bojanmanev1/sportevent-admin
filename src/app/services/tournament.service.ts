@@ -12,7 +12,7 @@ export interface Tournament {
   discipline?: string;
   location?: string;
   registration?: Date | any | null;
-  startDate?: Date | null;
+  startDate?: Date | any | null;
   fee?: string;
   description?: string;
   imageUrl?: string;

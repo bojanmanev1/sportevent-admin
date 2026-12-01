@@ -23,6 +23,7 @@ export const routes: Routes = [
 },
 {
   path: 'analytics',
+  canActivate: [authGuard],
   loadComponent: () =>
     import('./pages/analytics/analytics')
       .then(m => m.Analytics)

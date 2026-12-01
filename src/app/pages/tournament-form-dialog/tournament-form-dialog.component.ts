@@ -9,10 +9,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { Tournament } from '../../services/tournament.service';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule } from '@angular/material/core';
-import { provideNativeDateAdapter } from '@angular/material/core';
+import { MatNativeDateModule, provideNativeDateAdapter } from '@angular/material/core';
 import { Timestamp } from '@angular/fire/firestore';
-import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatRadioModule } from '@angular/material/radio';
 
 @Component({
   selector: 'app-tournament-form-dialog',
@@ -29,7 +28,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
     MatInputModule,
     MatSelectModule,
     MatButtonModule,
-    MatCheckboxModule
+    MatRadioModule
   ],
   templateUrl: './tournament-form-dialog.component.html',
   styleUrls: ['./tournament-form-dialog.component.scss']
@@ -38,6 +37,7 @@ export class TournamentFormDialogComponent {
   model: Partial<Tournament> = {};
   sports: string[] = [];
   coordinates = '';
+  errorMessage = '';
 
   constructor(
     private dialogRef: MatDialogRef<TournamentFormDialogComponent>,
@@ -77,12 +77,15 @@ export class TournamentFormDialogComponent {
     }
   }
 
-  setStatus(status: 'upcoming' | 'ongoing' | 'closed') {
-    this.model.status = status;
-  }
-
   save() {
-    if (!this.model.name || !this.model.sport || !this.model.location) return;
+    this.errorMessage = '';
+
+    const name = this.model.name?.trim();
+    const location = this.model.location?.trim();
+    if (!name || !this.model.sport || !location) {
+      this.errorMessage = 'Event name, sport, and location are required.';
+      return;
+    }
 
     let latitude: number | null = null;
     let longitude: number | null = null;
@@ -91,7 +94,7 @@ export class TournamentFormDialogComponent {
       const parts = this.coordinates.split(',').map(x => x.trim());
 
       if (parts.length !== 2) {
-        alert('Coordinates must be in format: latitude, longitude');
+        this.errorMessage = 'Coordinates must be in format: latitude, longitude';
         return;
       }
 
@@ -99,14 +102,17 @@ export class TournamentFormDialogComponent {
       longitude = Number(parts[1]);
 
       if (isNaN(latitude) || isNaN(longitude)) {
-        alert('Coordinates must be valid numbers');
+        this.errorMessage = 'Coordinates must be valid numbers.';
         return;
       }
     }
 
-    // 3. Convert dates to Firestore Timestamps or null if empty (UPDATED)
-    const payload = {
-      ...this.model,
+    const { id: _ignoredId, ...restModel } = this.model;
+
+    const payload: Partial<Tournament> = {
+      ...restModel,
+      name,
+      location,
       latitude,
       longitude,
       startDate: this.model.startDate
@@ -114,7 +120,7 @@ export class TournamentFormDialogComponent {
         : null,
       registration: this.model.registration
         ? Timestamp.fromDate(this.model.registration as Date)
-        : null, // Properly saves as Timestamp or null
+        : null,
       status: this.model.status || 'upcoming'
     };
 

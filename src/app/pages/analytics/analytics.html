@@ -1,120 +1,128 @@
 <div class="analytics-page">
+  <div class="page-header">
+    <h1>Analytics Dashboard</h1>
+    <div class="header-actions">
+      <button mat-stroked-button (click)="loadAnalytics()" [disabled]="loading">
+        <mat-icon>refresh</mat-icon>
+        Refresh
+      </button>
+      <button mat-stroked-button color="primary" routerLink="/dashboard">
+        <mat-icon>arrow_back</mat-icon>
+        Back
+      </button>
+    </div>
+  </div>
 
-  <h1>Analytics Dashboard</h1>
+  @if (loading) {
+    <mat-card class="status-banner">Loading analytics...</mat-card>
+  } @else if (error) {
+    <mat-card class="status-banner error-banner">{{ error }}</mat-card>
+  }
 
   <!-- TOP CARDS -->
+  <div class="stats-grid">
+    <mat-card class="stat-card">
+      <div class="label">Active Now (30m)</div>
+      <div class="value">{{ stats.activeNow }}</div>
+    </mat-card>
 
-<div class="stats-grid">
+    <mat-card class="stat-card">
+      <div class="label">Users (Today / 7d / 30d)</div>
+      <div class="value">{{ stats.users1Day }} / {{ stats.users7Days }} / {{ stats.users30Days }}</div>
+    </mat-card>
 
-  <mat-card class="stat-card">
+    <mat-card class="stat-card">
+      <div class="label">Views (30 days)</div>
+      <div class="value">{{ stats.pageViews30Days }}</div>
+    </mat-card>
 
-    <div class="label">
-      Users (30 days)
-    </div>
+    <mat-card class="stat-card">
+      <div class="label">Avg. Engagement / User</div>
+      <div class="value">{{ formatDuration(stats.avgEngagementSeconds) }}</div>
+      <div class="sub">{{ stats.engagedSessionsPerUser }} engaged sessions / user</div>
+    </mat-card>
 
-    <div class="value">
-      {{ stats.users30Days }}
-    </div>
+    <mat-card class="stat-card">
+      <div class="label">Total Users (All time)</div>
+      <div class="value">{{ stats.totalUsers }}</div>
+    </mat-card>
 
-  </mat-card>
-
-  <mat-card class="stat-card">
-
-    <div class="label">
-      Views (30 days)
-    </div>
-
-    <div class="value">
-      {{ stats.pageViews30Days }}
-    </div>
-
-  </mat-card>
-
-  <mat-card class="stat-card">
-
-    <div class="label">
-      Total Users
-    </div>
-
-    <div class="value">
-      {{ stats.totalUsers }}
-    </div>
-
-  </mat-card>
-
-  <mat-card class="stat-card">
-
-    <div class="label">
-      Total Views
-    </div>
-
-    <div class="value">
-      {{ stats.totalPageViews }}
-    </div>
-
-  </mat-card>
-
-</div>
+    <mat-card class="stat-card">
+      <div class="label">Total Views (All time)</div>
+      <div class="value">{{ stats.totalPageViews }}</div>
+    </mat-card>
+  </div>
 
   <!-- CHART -->
-
   <mat-card class="chart-card">
-
-    <h2>Visitors Last 30 Days</h2>
-
+    <h2>Visitors &amp; Page Views (Last 30 Days)</h2>
     <canvas
       baseChart
       [data]="lineChartData"
       [options]="lineChartOptions"
       [type]="'line'">
     </canvas>
-
   </mat-card>
 
   <!-- TABLES -->
-
   <div class="bottom-grid">
-
-    <!-- COUNTRIES -->
-
-    <mat-card>
-
-      <h2>Top Countries</h2>
-
-      <div
-        class="row"
-        *ngFor="let country of countries">
-
-        <span>{{ country.name }}</span>
-
-        <strong>
-          {{ country.users }}
-        </strong>
-
-      </div>
-
-    </mat-card>
-
-    <!-- PAGES -->
-
-    <mat-card>
-
+    <mat-card class="list-card">
       <h2>Top Pages</h2>
-
-      <div
-        class="row"
-        *ngFor="let page of pages">
-
-        <span>{{ page.name }}</span>
-
-        <strong>
-          {{ page.views }}
-        </strong>
-
-      </div>
-
+      @if (pages.length) {
+        @for (page of pages; track page.path + page.name) {
+          <div class="row">
+            <div class="page-info">
+              <span>{{ page.name }}</span>
+              <small class="path">{{ page.path }}</small>
+            </div>
+            <strong>{{ page.views }}</strong>
+          </div>
+        }
+      } @else {
+        <p class="empty">No page data available.</p>
+      }
     </mat-card>
 
-  </div>
+    <mat-card class="list-card">
+      <h2>Top Countries</h2>
+      @if (countries.length) {
+        @for (country of countries; track country.name) {
+          <div class="row">
+            <span>{{ country.name }}</span>
+            <strong>{{ country.users }}</strong>
+          </div>
+        }
+      } @else {
+        <p class="empty">No country data available.</p>
+      }
+    </mat-card>
 
+    <mat-card class="list-card">
+      <h2>Traffic Sources</h2>
+      @if (trafficSources.length) {
+        @for (source of trafficSources; track source.name) {
+          <div class="row">
+            <span>{{ source.name }}</span>
+            <strong>{{ source.users }}</strong>
+          </div>
+        }
+      } @else {
+        <p class="empty">No traffic source data available.</p>
+      }
+    </mat-card>
+
+    <mat-card class="list-card">
+      <h2>Devices</h2>
+      @if (devices.length) {
+        @for (device of devices; track device.name) {
+          <div class="row">
+            <span class="capitalize">{{ device.name }}</span>
+            <strong>{{ device.users }}</strong>
+          </div>
+        }
+      } @else {
+        <p class="empty">No device data available.</p>
+      }
+    </mat-card>
+  </div>
 </div>

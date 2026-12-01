@@ -60,9 +60,21 @@ export class SliderAdminService {
     await addDoc(refCollection, data);
   }
 
-  async updateSlide(id: string, data: Omit<SliderItem, 'id'>): Promise<void> {
+  async updateSlide(
+    id: string,
+    data: Omit<SliderItem, 'id'>,
+    previousImagePath?: string
+  ): Promise<void> {
     const docRef = doc(this.firestore, `home_slider/${id}`);
     await updateDoc(docRef, { ...data });
+
+    if (previousImagePath && data.imagePath && previousImagePath !== data.imagePath) {
+      try {
+        await deleteObject(ref(this.storage, previousImagePath));
+      } catch (err) {
+        console.warn('Could not delete previous slider image:', err);
+      }
+    }
   }
 
   async deleteSlide(id: string, imagePath?: string): Promise<void> {
@@ -70,8 +82,12 @@ export class SliderAdminService {
     await deleteDoc(docRef);
 
     if (imagePath) {
-      const storageRef = ref(this.storage, imagePath);
-      await deleteObject(storageRef);
+      try {
+        const storageRef = ref(this.storage, imagePath);
+        await deleteObject(storageRef);
+      } catch (err) {
+        console.warn('Could not delete slider image from storage:', err);
+      }
     }
   }
 }

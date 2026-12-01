@@ -25,18 +25,22 @@ export class LoginComponent {
   constructor(private auth: AuthService, private router: Router) {}
 
   async submit() {
+    if (this.loading) return;
+    const email = this.email.trim();
+    if (!email || !this.password) {
+      this.error = 'Please enter email and password.';
+      return;
+    }
+
     this.error = '';
     this.loading = true;
     try {
-      await this.auth.login(this.email.trim(), this.password);
-      // wait a tick for auth state to update
-      setTimeout(() => {
-        this.loading = false;
-        this.router.navigate(['/dashboard']);
-      }, 250);
+      await this.auth.login(email, this.password);
+      await this.router.navigate(['/dashboard']);
     } catch (err: any) {
-      this.loading = false;
       this.error = err?.message || 'Login failed';
+    } finally {
+      this.loading = false;
     }
   }
 }

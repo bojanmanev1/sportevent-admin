@@ -11,12 +11,13 @@ import { RouterModule } from '@angular/router';
 @Component({
   selector: 'app-registrations',
   standalone: true,
-  imports: [CommonModule,MatButtonModule,MatIconModule,RouterModule, MatTableModule, MatCardModule],
+  imports: [CommonModule, MatButtonModule, MatIconModule, RouterModule, MatTableModule, MatCardModule],
   templateUrl: './registrations.component.html',
+  styleUrls: ['./registrations.component.scss'],
 })
 export class RegistrationsComponent {
   registrations$: Observable<Registration[]>;
-  cols = ['tournamentName', 'userName', 'phone', 'sport'];
+  cols = ['tournamentName', 'userName', 'phone', 'sport', 'discipline', 'createdAt'];
 
   constructor(private regService: RegistrationService) {
     this.registrations$ = this.regService.list();
